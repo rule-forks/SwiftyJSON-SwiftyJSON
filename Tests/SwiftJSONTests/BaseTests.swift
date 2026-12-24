@@ -164,9 +164,9 @@ class BaseTests: XCTestCase {
         XCTAssertEqual(JSON(true).number!.stringValue, "1")
         XCTAssertEqual(JSON(false).number!.stringValue, "0")
         XCTAssertEqual(JSON("hello").numberValue.stringValue, "0")
-        XCTAssertEqual(JSON(NSNull()).numberValue.stringValue, zeroText)
-        XCTAssertEqual(JSON(["a", "b", "c", "d"]).numberValue.stringValue, zeroText)
-        XCTAssertEqual(JSON(["a": "b", "c": "d"]).numberValue.stringValue, zeroText)
+        XCTAssertEqual(JSON(NSNull()).numberValue.stringValue, "0")
+        XCTAssertEqual(JSON(["a", "b", "c", "d"]).numberValue.stringValue, "0")
+        XCTAssertEqual(JSON(["a": "b", "c": "d"]).numberValue.stringValue, "0")
     }
 
     func testNumberPrint() {
@@ -189,7 +189,7 @@ class BaseTests: XCTestCase {
         XCTAssertEqual(JSON(-9.123456789).description, "-9.123456789")
         XCTAssertEqual(JSON(-0.00000000000000001).description, "-1e-17")
         XCTAssertEqual(JSON(-999999999999999999999999.000000000000000000000001).description, "-1e+24")
-        XCTAssertEqual(JSON(-9999999991999999999999999.88888883433343439438493483483943948341).stringValue, longText)
+        XCTAssertEqual(JSON(-9999999991999999999999999.88888883433343439438493483483943948341).stringValue, "-9.999999991999999e+24")
 
         XCTAssertEqual(JSON(Int(Int.max)).description, "\(Int.max)")
         XCTAssertEqual(JSON(NSNumber(value: Int.min)).description, "\(Int.min)")

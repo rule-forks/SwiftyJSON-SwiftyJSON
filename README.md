@@ -25,19 +25,35 @@ Code that is written against SwiftyJSON builds against this one when its manifes
 .product(name: "SwiftyJSON", package: "SwiftyJSON-SwiftyJSON")
 ```
 
-SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/SwiftyJSON/SwiftyJSON`, the root package also sets a mirror, and SwiftPM fetches this fork in its place:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
+
+```swift
+platforms: [.macOS("27.0"), .iOS("27.0")]
+```
+
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. Where another dependency still takes `https://github.com/SwiftyJSON/SwiftyJSON`, the root package also sets a mirror, and SwiftPM fetches this fork in its place. SwiftPM reads the address with `.git` at its end as another one, so write the address as the other dependency writes it: set the line that fits, or both:
 
 ```sh
 swift package config set-mirror --original https://github.com/SwiftyJSON/SwiftyJSON --mirror https://github.com/rule-forks/SwiftyJSON-SwiftyJSON
+swift package config set-mirror --original https://github.com/SwiftyJSON/SwiftyJSON.git --mirror https://github.com/rule-forks/SwiftyJSON-SwiftyJSON
 ```
 
-A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved these lines on 24 December 2026.
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved the dependency, product and mirror lines on 24 December 2026; for the address with `.git` it took one whose dependency writes it so.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. SwiftyJSON 5.0.2 itself does not compile on Linux with Swift 6.4.
 
-The copies of SwiftyJSON's tests in this repository read `Tests.json` beside themselves, because SwiftPM does not put it where SwiftyJSON 5.0.2 looks. On Linux they also declare three names that only Apple's platforms have, and expect the text that Foundation gives there for two kinds of number.
+The copies of SwiftyJSON's tests in this repository expect what SwiftyJSON 5.0.2's tests expect. They read `Tests.json` beside themselves, because SwiftPM does not put it where SwiftyJSON 5.0.2 looks, and on Linux they declare three names that only Apple's platforms have: `INT64_MAX`, `UINT64_MAX` and `autoreleasepool`.
 
 No rule.codes package depends on this one.
+
+## What differs from SwiftyJSON 5.0.2
+
+Both tests pass on macOS. On Linux they fail because of the text that Foundation gives there for a number; SwiftyJSON 5.0.2, patched so that it compiles on Linux, fails them with the same values.
+
+- test `BaseTests.testNumberConvertToString`: on Linux the text of the number that stands for no number is `0.0`, and the test expects `0`
+- test `BaseTests.testNumberPrint`: on Linux the text of one long number is `-9.999999992e+24`, and the test expects `-9.999999991999999e+24`
+
+On Linux, `rule codes fork oracle` and `rule codes fork surface` cannot compare this fork with SwiftyJSON 5.0.2, which does not compile there (`SwiftyJSON.swift:1215:51: error: ambiguous use of operator '<'`), so neither names a gap there.
 
 ## License
 
