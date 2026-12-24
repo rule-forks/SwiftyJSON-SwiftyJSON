@@ -31,7 +31,7 @@ SwiftPM names a package by the last part of its URL, so the `package:` name chan
 swift package config set-mirror --original https://github.com/SwiftyJSON/SwiftyJSON --mirror https://github.com/rule-forks/SwiftyJSON-SwiftyJSON
 ```
 
-A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch.
+A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved these lines on 24 December 2026.
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. SwiftyJSON 5.0.2 itself does not compile on Linux with Swift 6.4.
 
