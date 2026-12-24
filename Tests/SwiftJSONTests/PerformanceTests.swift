@@ -30,13 +30,8 @@ class PerformanceTests: XCTestCase {
     override func setUp() {
         super.setUp()
 
-        #if SWIFT_PACKAGE
-        let testBundle = Bundle.module
-        #else
-        let testBundle = Bundle(for: PerformanceTests.self)
-        #endif
-        if let file = testBundle.url(forResource: "Tests", withExtension: "json") {
-            self.testData = try? Data(contentsOf: file)
+        if let file = Bundle(for: PerformanceTests.self).path(forResource: "Tests", ofType: "json") {
+            self.testData = try? Data(contentsOf: URL(fileURLWithPath: file))
         } else {
             XCTFail("Can't find the test JSON file")
         }

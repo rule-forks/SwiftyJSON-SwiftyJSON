@@ -24,7 +24,7 @@ import Foundation
 
 // MARK: - Error
 // swiftlint:disable line_length
-public enum SwiftyJSONError: Int, Swift.Error, Sendable {
+public enum SwiftyJSONError: Int, Swift.Error {
     case unsupportedType = 999
     case indexOutOfBounds = 900
     case elementTooDeep = 902
@@ -67,7 +67,7 @@ JSON's type definitions.
 
 See http://www.json.org
 */
-public enum Type: Int, Sendable {
+public enum Type: Int {
 	case number
 	case string
 	case bool
@@ -79,7 +79,7 @@ public enum Type: Int, Sendable {
 
 // MARK: - JSON Base
 
-public struct JSON: @unchecked Sendable {
+public struct JSON {
 
 	/**
 	 Creates a JSON using the data.
@@ -265,7 +265,11 @@ private func unwrap(_ object: Any) -> Any {
     case let array as [Any]:
         return array.map(unwrap)
     case let dictionary as [String: Any]:
-        return dictionary.mapValues(unwrap)
+        var d = dictionary
+        dictionary.forEach { pair in
+            d[pair.key] = unwrap(pair.value)
+        }
+        return d
     default:
         return object
     }
@@ -339,7 +343,7 @@ extension JSON: Swift.Collection {
 /**
  *  To mark both String and Int can be used in subscript.
  */
-public enum JSONKey: Sendable {
+public enum JSONKey {
     case index(Int)
     case key(String)
 }
@@ -429,7 +433,7 @@ extension JSON {
 	
 	 Example:
 	
-	 ```swift
+	 ```
 	 let json = JSON[data]
 	 let path = [9,"list","person","name"]
 	 let name = json[path]
@@ -463,14 +467,10 @@ extension JSON {
      Find a json in the complex data structures by using array of Int and/or String as path.
 
      - parameter path: The target json's path. Example:
-     ```swift
+
      let name = json[9,"list","person","name"]
-     ```
-	
-     The same as: 
-     ```swift
-     let name = json[9]["list"]["person"]["name"]
-     ```
+
+     The same as: let name = json[9]["list"]["person"]["name"]
 
      - returns: Return a json found by the path or a null json with error
      */
@@ -524,7 +524,7 @@ extension JSON: Swift.ExpressibleByFloatLiteral {
 
 extension JSON: Swift.ExpressibleByDictionaryLiteral {
     public init(dictionaryLiteral elements: (String, Any)...) {
-        let dictionary = Dictionary(elements, uniquingKeysWith: { $1 })
+        let dictionary = elements.reduce(into: [String: Any](), { $0[$1.0] = $1.1})
         self.init(dictionary)
     }
 }
@@ -676,7 +676,7 @@ extension JSON {
 
     //Optional [JSON]
     public var array: [JSON]? {
-        return type == .array ? rawArray.map(JSON.init(_:)) : nil
+        return type == .array ? rawArray.map { JSON($0) } : nil
     }
 
     //Non-optional [JSON]
@@ -705,7 +705,11 @@ extension JSON {
     //Optional [String : JSON]
     public var dictionary: [String: JSON]? {
         if type == .dictionary {
-            return rawDictionary.mapValues(JSON.init(_:))
+            var d = [String: JSON](minimumCapacity: rawDictionary.count)
+            rawDictionary.forEach { pair in
+                d[pair.key] = JSON(pair.value)
+            }
+            return d
         } else {
             return nil
         }
@@ -787,7 +791,7 @@ extension JSON {
             switch type {
             case .string: return object as? String ?? ""
             case .number: return rawNumber.stringValue
-            case .bool:   return (object as? Bool).map(String.init) ?? ""
+            case .bool:   return (object as? Bool).map { String($0) } ?? ""
             default:      return ""
             }
         }

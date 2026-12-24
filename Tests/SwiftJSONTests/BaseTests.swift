@@ -31,13 +31,10 @@ class BaseTests: XCTestCase {
 
         super.setUp()
 
-        #if SWIFT_PACKAGE
-        let testBundle = Bundle.module
-        #else
-        let testBundle = Bundle(for: BaseTests.self)
-        #endif
-        if let file = testBundle.url(forResource: "Tests", withExtension: "json") {
-            self.testData = try? Data(contentsOf: file)
+//        let file = "./Tests/Tes/Tests.json"
+//        self.testData = try? Data(contentsOf: URL(fileURLWithPath: file))
+        if let file = Bundle(for: BaseTests.self).path(forResource: "Tests", ofType: "json") {
+            self.testData = try? Data(contentsOf: URL(fileURLWithPath: file))
         } else {
             XCTFail("Can't find the test JSON file")
         }

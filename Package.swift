@@ -1,4 +1,4 @@
-// swift-tools-version:6.0
+// swift-tools-version:5.3
 import PackageDescription
 
 let package = Package(
@@ -13,12 +13,7 @@ let package = Package(
                     .copy("PrivacyInfo.xcprivacy")
                 ]
                ),
-        .testTarget(
-            name: "SwiftJSONTests",
-            dependencies: ["SwiftyJSON"],
-            resources: [
-                .copy("Tests.json")
-            ]
-        )
-    ]
+        .testTarget(name: "SwiftJSONTests", dependencies: ["SwiftyJSON"])
+    ],
+    swiftLanguageVersions: [.v5]
 )

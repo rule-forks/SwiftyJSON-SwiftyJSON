@@ -25,17 +25,10 @@ import SwiftyJSON
 
 class SequenceTypeTests: XCTestCase {
 
-    var testData: Data?
-
     func testJSONFile() {
-        #if SWIFT_PACKAGE
-        let testBundle = Bundle.module
-        #else
-        let testBundle = Bundle(for: SequenceTypeTests.self)
-        #endif
-        if let file = testBundle.url(forResource: "Tests", withExtension: "json") {
-            self.testData = try? Data(contentsOf: file)
-            guard let json = try? JSON(data: self.testData!) else {
+        if let file = Bundle(for: BaseTests.self).path(forResource: "Tests", ofType: "json") {
+            let testData = try? Data(contentsOf: URL(fileURLWithPath: file))
+            guard let json = try? JSON(data: testData!) else {
                 XCTFail("Unable to parse the data")
                 return
             }
