@@ -54,8 +54,22 @@ import Testing
     }
 
     @Test(arguments: [511, 512, 513])
-    func `nesting ends where Foundation ends it`(_ depth: Int) {
-        Self.expectFoundation(Data((String(repeating: "[", count: depth) + String(repeating: "]", count: depth)).utf8))
+    func `nesting ends where Foundation ends it`(_ depth: Int) async {
+        let data = Data((String(repeating: "[", count: depth) + String(repeating: "]", count: depth)).utf8)
+        let (read, expected) = await withCheckedContinuation { (continuation: CheckedContinuation<(String, String), Never>) in
+            // SwiftyJSON walks a nested array by recursion, and a test's own thread on macOS has a stack of 512 KB.
+            let thread = Thread {
+                continuation.resume(
+                    returning: (
+                        Self.shown { try JSON(data: data).object },
+                        Self.shown { try JSONSerialization.jsonObject(with: data) }
+                    )
+                )
+            }
+            thread.stackSize = 8 << 20
+            thread.start()
+        }
+        #expect(read == expected)
     }
 
     @Test(arguments: [String.Encoding.utf16, .utf16LittleEndian, .utf16BigEndian, .utf32])
