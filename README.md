@@ -10,7 +10,7 @@ Code that is written against SwiftyJSON builds against this one when its manifes
 
 | SwiftyJSON's name | What gives it here |
 |---|---|
-| Reading text: `JSON(data:)`, `JSON(parseJSON:)` and `JSON(_:)` with `Data` | [ietf-rfc-8259](https://github.com/rule-codes/ietf-rfc-8259), rule.codes' reader of JSON text, whose values become the objects Foundation makes of the same text |
+| Reading text: `JSON(data:)`, `JSON(parseJSON:)` and `JSON(_:)` with `Data` | [ietf-rfc-8259](https://github.com/rule-codes/ietf-rfc-8259), rule.codes' reader of JSON text, which gives an array or an object straight as the objects Foundation makes of the same text |
 | The same with a reading option, or a text that Foundation reads by a choice of its own: another encoding than UTF-8, a comma before the end, a name given twice, a number of 17 characters or more, and every error | Foundation's `JSONSerialization` |
 | Writing text: `rawData`, `rawString`, `description` | Foundation's `JSONSerialization`, whose options are part of the API |
 | `JSON` with its subscripts, typed values, merging, comparison and `Codable` | SwiftyJSON's code: it holds any Foundation object, also one that is no JSON, which a value of RFC 8259 cannot |
@@ -59,7 +59,7 @@ SwiftyJSON 5.0.2 does not compile on Linux (`SwiftyJSON.swift:1215:51: error: am
 
 Text reads as the standards say where Foundation says otherwise. `rule codes fork input` gives both packages the same inputs, made from a seed by `Tests/Same Input`, and finds this difference and no other:
 
-- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation on Linux and on macOS, and SwiftyJSON 5.0.2 with it, leaves it out.
+- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation, and SwiftyJSON 5.0.2 with it, leaves out one of them at the start of a string or a name and one right after an escape; elsewhere in plain text, and written as `\uFEFF`, it stays. Seen on Linux; macOS differs on fewer inputs.
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
 

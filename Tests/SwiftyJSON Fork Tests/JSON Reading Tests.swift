@@ -86,6 +86,21 @@ import Testing
         Self.expectFoundation(Data([0x5B, 0x22] + octets + [0x22, 0x5D]))
     }
 
+    private static func scalars(_ object: Any) -> [UInt32]? {
+        ((object as? [Any])?.first as? String)?.unicodeScalars.map(\.value)
+    }
+
+    @Test(arguments: [
+        ("\u{FEFF}a", "a"), ("\u{FEFF}\u{FEFF}a", "\u{FEFF}a"), ("a\u{FEFF}", "a\u{FEFF}"), ("a\u{FEFF}c", "a\u{FEFF}c"),
+        (#"\n\#u{FEFF}a"#, "\na"), (#"a\n\#u{FEFF}c"#, "a\nc"), (#"a\nb\#u{FEFF}c"#, "a\nb\u{FEFF}c"),
+        ("\u{FEFF}" + #"\n"#, "\n"), ("a\u{FEFF}" + #"\n"#, "a\u{FEFF}\n"), (#"\\\#u{FEFF}"#, "\\"),
+        (#"\ud83d\ude00\#u{FEFF}a"#, "\u{1F600}a"), (#"\uFEFFa"#, "\u{FEFF}a"),
+    ])
+    func `Foundation leaves a byte-order mark out where the README says`(_ written: String, _ read: String) throws {
+        let data = Data("[\"\(written)\"]".utf8)
+        #expect(Self.scalars(try JSONSerialization.jsonObject(with: data)) == read.unicodeScalars.map(\.value))
+    }
+
     @Test func `an option reads the text by that option`() throws {
         #expect(try JSON(data: Data("1".utf8), options: .fragmentsAllowed).int == 1)
     }

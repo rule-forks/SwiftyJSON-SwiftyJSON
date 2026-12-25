@@ -15,15 +15,14 @@ let package = Package(
         .library(name: "SwiftyJSON", targets: ["SwiftyJSON"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main")
     ],
     targets: [
         .target(
             name: "SwiftyJSON",
             dependencies: [
-                .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "IETF RFC 8259 Foundation Integration", package: "ietf-rfc-8259"),
             ],
             resources: [.copy("PrivacyInfo.xcprivacy")]
         ),

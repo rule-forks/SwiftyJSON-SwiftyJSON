@@ -20,10 +20,11 @@
 
 public import Foundation
 import IETF_RFC_8259
+import IETF_RFC_8259_Foundation_Integration
 
 public struct JSON {
     public init(data: Data, options opt: JSONSerialization.ReadingOptions = []) throws {
-        if opt.isEmpty, let object = IETF.RFC.`8259`.Value(text: data)?.foundation {
+        if opt.isEmpty, let object = IETF.RFC.`8259`.Value.foundation(utf8: data) {
             self.init(jsonObject: object)
         } else {
             self.init(jsonObject: try JSONSerialization.jsonObject(with: data, options: opt))
