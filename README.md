@@ -50,10 +50,10 @@ No rule.codes package depends on this one.
 
 Both tests pass on macOS. On Linux they fail because of the text that Foundation gives there for a number; SwiftyJSON 5.0.2, patched so that it compiles on Linux, fails them with the same values.
 
-- test `BaseTests.testNumberConvertToString` on Linux: the text of the number that stands for no number is `0.0`, and the test expects `0`
-- test `BaseTests.testNumberPrint` on Linux: the text of one long number is `-9.999999992e+24`, and the test expects `-9.999999991999999e+24`
+- test `SwiftJSONTests.BaseTests.testNumberConvertToString` on Linux: the text of the number that stands for no number is `0.0`, and the test expects `0`
+- test `SwiftJSONTests.BaseTests.testNumberPrint` on Linux: the text of one long number is `-9.999999992e+24`, and the test expects `-9.999999991999999e+24`
 
-On Linux, `rule codes fork oracle` and `rule codes fork surface` cannot compare this fork with SwiftyJSON 5.0.2, which does not compile there (`SwiftyJSON.swift:1215:51: error: ambiguous use of operator '<'`), so neither names a gap there.
+SwiftyJSON 5.0.2 does not compile on Linux (`SwiftyJSON.swift:1215:51: error: ambiguous use of operator '<'`). There `rule codes fork surface` compares nothing, and `rule codes fork oracle` judges the copies of SwiftyJSON's tests that this repository holds against the two items above.
 
 ## License
 
