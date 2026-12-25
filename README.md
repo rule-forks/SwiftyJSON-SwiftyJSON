@@ -55,9 +55,9 @@ Both tests pass on macOS. On Linux they fail because of the text that Foundation
 
 SwiftyJSON 5.0.2 does not compile on Linux (`SwiftyJSON.swift:1215:51: error: ambiguous use of operator '<'`). There `rule codes fork surface` compares nothing, and `rule codes fork oracle` judges the copies of SwiftyJSON's tests that this repository holds against the two items above.
 
-Text reads as the standards say where Foundation on Linux says otherwise. `rule codes fork input` gives both packages the same inputs, made from a seed by `Tests/Same Input`, and finds this difference and no other:
+Text reads as the standards say where Foundation says otherwise. `rule codes fork input` gives both packages the same inputs, made from a seed by `Tests/Same Input`, and finds this difference and no other:
 
-- input `a byte-order mark inside a text` on Linux: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation on Linux, and SwiftyJSON 5.0.2 with it, leaves it out.
+- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation on Linux and on macOS, and SwiftyJSON 5.0.2 with it, leaves it out.
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
 
