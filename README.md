@@ -40,6 +40,8 @@ swift package config set-mirror --original https://github.com/SwiftyJSON/SwiftyJ
 
 A dependency that names a version of the upstream then takes this fork's `main` as well, because the root package names that branch. A scratch package on Linux with Swift 6.4.4 proved the dependency, product and mirror lines on 24 December 2026; for the address with `.git` it took one whose dependency writes it so.
 
+On Apple platforms a mirror helps only where the package that takes the original declares version 27 too: SwiftPM refuses a package that depends on one with a higher minimum version than its own. Most libraries declare a lower one, and such a library needs a fork of its own before it can stand beside this one there. Linux has no such limit.
+
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. SwiftyJSON 5.0.2 itself does not compile on Linux with Swift 6.4.
 
 The copies of SwiftyJSON's tests in this repository expect what SwiftyJSON 5.0.2's tests expect. They read `Tests.json` beside themselves, because SwiftPM does not put it where SwiftyJSON 5.0.2 looks, and on Linux they declare three names that only Apple's platforms have: `INT64_MAX`, `UINT64_MAX` and `autoreleasepool`.
