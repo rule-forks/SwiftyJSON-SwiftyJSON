@@ -4,6 +4,10 @@ import Testing
 
 @Suite struct `JSON Reading` {
 
+    private static let numbersFoundationCaches = (Int64(-1)...12).map { NSNumber(value: $0) }
+
+    init() { _ = Self.numbersFoundationCaches }
+
     private static func shown(_ read: () throws -> Any) -> String {
         do {
             return shown(try read())
