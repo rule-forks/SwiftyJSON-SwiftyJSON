@@ -86,19 +86,32 @@ import Testing
         Self.expectFoundation(Data([0x5B, 0x22] + octets + [0x22, 0x5D]))
     }
 
-    private static func scalars(_ object: Any) -> [UInt32]? {
-        ((object as? [Any])?.first as? String)?.unicodeScalars.map(\.value)
-    }
-
-    @Test(arguments: [
+    private static let marksOnEachPlatform = [
         ("\u{FEFF}a", "a"), ("\u{FEFF}\u{FEFF}a", "\u{FEFF}a"), ("a\u{FEFF}", "a\u{FEFF}"), ("a\u{FEFF}c", "a\u{FEFF}c"),
-        (#"\n\#u{FEFF}a"#, "\na"), (#"a\n\#u{FEFF}c"#, "a\nc"), (#"a\nb\#u{FEFF}c"#, "a\nb\u{FEFF}c"),
-        ("\u{FEFF}" + #"\n"#, "\n"), ("a\u{FEFF}" + #"\n"#, "a\u{FEFF}\n"), (#"\\\#u{FEFF}"#, "\\"),
-        (#"\ud83d\ude00\#u{FEFF}a"#, "\u{1F600}a"), (#"\uFEFFa"#, "\u{FEFF}a"),
-    ])
+        (#"a\nb\#u{FEFF}c"#, "a\nb\u{FEFF}c"), ("\u{FEFF}" + #"\n"#, "\n"), ("a\u{FEFF}" + #"\n"#, "a\u{FEFF}\n"),
+    ]
+
+    #if canImport(Darwin)
+        private static let marksOnThisPlatform = [
+            (#"\n\#u{FEFF}a"#, "\n\u{FEFF}a"), (#"a\n\#u{FEFF}c"#, "a\n\u{FEFF}c"), (#"\\\#u{FEFF}"#, "\\\u{FEFF}"),
+            (#"\ud83d\ude00\#u{FEFF}a"#, "\u{1F600}\u{FEFF}a"), (#"\uFEFFa"#, "a"),
+        ]
+    #else
+        private static let marksOnThisPlatform = [
+            (#"\n\#u{FEFF}a"#, "\na"), (#"a\n\#u{FEFF}c"#, "a\nc"), (#"\\\#u{FEFF}"#, "\\"),
+            (#"\ud83d\ude00\#u{FEFF}a"#, "\u{1F600}a"), (#"\uFEFFa"#, "\u{FEFF}a"),
+        ]
+    #endif
+
+    @Test(arguments: marksOnEachPlatform + marksOnThisPlatform)
     func `Foundation leaves a byte-order mark out where the README says`(_ written: String, _ read: String) throws {
-        let data = Data("[\"\(written)\"]".utf8)
-        #expect(Self.scalars(try JSONSerialization.jsonObject(with: data)) == read.unicodeScalars.map(\.value))
+        let expected = read.unicodeScalars.map(\.value)
+        let array = try JSONSerialization.jsonObject(with: Data("[\"\(written)\"]".utf8)) as? [String]
+        let string = array?.first?.unicodeScalars.map(\.value)
+        #expect(string == expected)
+        let dictionary = try JSONSerialization.jsonObject(with: Data("{\"\(written)\":1}".utf8)) as? [String: Any]
+        let name = dictionary?.keys.first?.unicodeScalars.map(\.value)
+        #expect(name == expected)
     }
 
     @Test func `an option reads the text by that option`() throws {

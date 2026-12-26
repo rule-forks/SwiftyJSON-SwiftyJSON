@@ -59,7 +59,7 @@ SwiftyJSON 5.0.2 does not compile on Linux (`SwiftyJSON.swift:1215:51: error: am
 
 Text reads as the standards say where Foundation says otherwise. `rule codes fork input` gives both packages the same inputs, made from a seed by `Tests/Same Input`, and finds this difference and no other:
 
-- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation, and SwiftyJSON 5.0.2 with it, leaves out one of them at the start of a string or a name and one right after an escape; elsewhere in plain text, and written as `\uFEFF`, it stays. Seen on Linux; macOS differs on fewer inputs.
+- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation, and SwiftyJSON 5.0.2 with it, leaves out one of them at the start of a string or a name; elsewhere in plain text it stays. Right after an escape Foundation leaves one out on Linux and keeps it on macOS. Written as `\uFEFF` at the start, it stays on Linux and is left out on macOS. A text that this fork gives to Foundation, such as one with a number of 17 characters or more, reads as Foundation reads it.
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
 
