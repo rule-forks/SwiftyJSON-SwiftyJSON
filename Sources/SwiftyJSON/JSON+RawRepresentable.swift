@@ -19,6 +19,8 @@
 //  THE SOFTWARE.
 
 public import Foundation
+import IETF_RFC_8259
+import IETF_RFC_8259_Foundation_Integration
 
 extension JSON: Swift.RawRepresentable {
 
@@ -39,7 +41,11 @@ extension JSON: Swift.RawRepresentable {
             throw SwiftyJSONError.invalidJSON
         }
 
-        return try JSONSerialization.data(withJSONObject: object, options: opt)
+        #if canImport(Darwin)
+            return try JSONSerialization.data(withJSONObject: object, options: opt)
+        #else
+            return try IETF.RFC.`8259`.Value.data(foundation: object, options: opt)
+        #endif
     }
 
     public func rawString(_ encoding: String.Encoding = .utf8, options opt: JSONSerialization.WritingOptions = .prettyPrinted) -> String? {
