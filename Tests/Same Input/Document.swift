@@ -24,9 +24,27 @@ struct Document {
 
     var withoutMarksInside: Document {
         var document = self
-        let mark = Data([0xEF, 0xBB, 0xBF])
-        while let found = document.data.range(of: mark, in: (document.data.startIndex + 1)..<document.data.endIndex) {
-            document.data.replaceSubrange(found, with: Data("x".utf8))
+        let head = Array(data.prefix(4)) + [1, 1, 1, 1]
+        let (encoding, width): (String.Encoding, Int) =
+            switch (head[0], head[1], head[2], head[3]) {
+            case (0, 0, _, _) where head[2] == 0 || head[2] == 0xFE: (.utf32BigEndian, 4)
+            case (_, _, 0, 0) where head[1] == 0 || head[1] == 0xFE: (.utf32LittleEndian, 4)
+            case (0, _, _, _), (0xFE, 0xFF, _, _): (.utf16BigEndian, 2)
+            case (_, 0, _, _), (0xFF, 0xFE, _, _): (.utf16LittleEndian, 2)
+            default: (.utf8, 1)
+            }
+        guard let mark = "\u{FEFF}".data(using: encoding), let letter = "x".data(using: encoding) else { return document }
+        var from = 1
+        while from < document.data.count,
+            let found = document.data.range(of: mark, in: (document.data.startIndex + from)..<document.data.endIndex)
+        {
+            let offset = found.lowerBound - document.data.startIndex
+            if offset.isMultiple(of: width) {
+                document.data.replaceSubrange(found, with: letter)
+                from = offset + letter.count
+            } else {
+                from = offset + 1
+            }
         }
         return document
     }

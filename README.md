@@ -11,7 +11,7 @@ Code that is written against SwiftyJSON builds against this one when its manifes
 | SwiftyJSON's name | What gives it here |
 |---|---|
 | Reading text: `JSON(data:)`, `JSON(parseJSON:)` and `JSON(_:)` with `Data` | [ietf-rfc-8259](https://github.com/rule-codes/ietf-rfc-8259), rule.codes' reader of JSON text, which gives an array or an object straight as the objects Foundation makes of the same text |
-| The same with a reading option, or a text that Foundation reads by a choice of its own: another encoding than UTF-8, a comma before the end, a name given twice, a number of 17 characters or more, and every error | Foundation's `JSONSerialization` |
+| The same with a reading option, or a text that Foundation reads by a choice of its own: a comma before the end, a name given twice, a number of 17 characters or more, and every error | Foundation's `JSONSerialization` |
 | Writing text: `rawData`, `rawString`, `description` | Foundation's `JSONSerialization`, whose options are part of the API |
 | `JSON` with its subscripts, typed values, merging, comparison and `Codable` | SwiftyJSON's code: it holds any Foundation object, also one that is no JSON, which a value of RFC 8259 cannot |
 
@@ -59,13 +59,13 @@ SwiftyJSON 5.0.2 does not compile on Linux (`SwiftyJSON.swift:1215:51: error: am
 
 Text reads as the standards say where Foundation says otherwise. `rule codes fork input` gives both packages the same inputs, made from a seed by `Tests/Same Input`, and finds this difference and no other:
 
-- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation, and SwiftyJSON 5.0.2 with it, leaves out one of them at the start of a string or a name; elsewhere in plain text it stays. Right after an escape Foundation leaves one out on Linux and keeps it on macOS. Written as `\uFEFF` at the start, it stays on Linux and is left out on macOS. A text that this fork gives to Foundation, such as one with a number of 17 characters or more, reads as Foundation reads it.
+- input `a byte-order mark inside a text`: the character U+FEFF, written as itself inside a string, stays in the string, as RFC 8259 says. Foundation, and SwiftyJSON 5.0.2 with it, leaves out one of them at the start of a string or a name; elsewhere in plain text it stays. Right after an escape Foundation leaves one out on Linux and keeps it on macOS. Written as `\uFEFF` at the start, it stays on Linux and is left out on macOS. In a text in UTF-16 or UTF-32 it stays here too. A text that this fork gives to Foundation, such as one with a number of 17 characters or more, reads as Foundation reads it.
 
 This fork is not finished: the inputs below still go to Foundation's `JSONSerialization`, which SwiftyJSON 5.0.2 uses, so they read and write as they do there.
 
 - fallback `SwiftyJSON.JSON.init(data:options:)`: a read with a reading option, which Foundation applies, rule-codes/ietf-rfc-8259#1
 - fallback `SwiftyJSON.JSON.init(data:)`: a number of 17 characters or more, or a name given twice in one object, which Foundation reads by choices of its own, rule-codes/ietf-rfc-8259#1
-- fallback `SwiftyJSON.JSON.init(parseJSON:)`: a text in another encoding or beyond RFC 8259, and every refused text, also a top-level value that is no array and no object, whose error Foundation gives, rule-codes/ietf-rfc-8259#1
+- fallback `SwiftyJSON.JSON.init(parseJSON:)`: a text beyond RFC 8259, and every refused text, also a top-level value that is no array and no object, whose error Foundation gives, rule-codes/ietf-rfc-8259#1
 - fallback `SwiftyJSON.JSON.rawData(options:)`: every array and object written, also by `rawString` and `description`, with Foundation's writing options and layout, rule-codes/ietf-rfc-8259#1
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
