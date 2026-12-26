@@ -41,11 +41,7 @@ extension JSON: Swift.RawRepresentable {
             throw SwiftyJSONError.invalidJSON
         }
 
-        #if canImport(Darwin)
-            return try JSONSerialization.data(withJSONObject: object, options: opt)
-        #else
-            return try IETF.RFC.`8259`.Value.data(foundation: object, options: opt)
-        #endif
+        return try IETF.RFC.`8259`.Value.data(foundation: object, options: opt)
     }
 
     public func rawString(_ encoding: String.Encoding = .utf8, options opt: JSONSerialization.WritingOptions = .prettyPrinted) -> String? {
