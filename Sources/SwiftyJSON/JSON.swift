@@ -24,11 +24,15 @@ import IETF_RFC_8259_Foundation_Integration
 
 public struct JSON {
     public init(data: Data, options opt: JSONSerialization.ReadingOptions = []) throws {
-        if opt.isEmpty, let object = IETF.RFC.`8259`.Value.foundation(text: data) {
-            self.init(jsonObject: object)
-        } else {
-            self.init(jsonObject: try JSONSerialization.jsonObject(with: data, options: opt))
-        }
+        #if canImport(Darwin)
+            if opt.isEmpty, let object = IETF.RFC.`8259`.Value.foundation(text: data) {
+                self.init(jsonObject: object)
+            } else {
+                self.init(jsonObject: try JSONSerialization.jsonObject(with: data, options: opt))
+            }
+        #else
+            self.init(jsonObject: try IETF.RFC.`8259`.Value.foundation(text: data, options: opt))
+        #endif
     }
     public init(_ object: Any) {
         switch object {

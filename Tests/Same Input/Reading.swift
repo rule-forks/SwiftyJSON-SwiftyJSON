@@ -4,7 +4,9 @@ import SwiftyJSON
 enum Reading {
     static func described(_ error: any Error) -> String {
         let error = error as NSError
-        return "\(error.domain) \(error.code) \(error.localizedDescription) \(error.userInfo.keys.sorted().map { "\($0)=\(error.userInfo[$0]!)" })"
+        // Of several numbers too large to hold, Foundation names one by the order of a dictionary.
+        let shown = "\(error.domain) \(error.code) \(error.localizedDescription) \(error.userInfo.keys.sorted().map { "\($0)=\(error.userInfo[$0]!)" })"
+        return shown.replacing(#/Number \S+ is not representable/#, with: "Number is not representable")
     }
 
     static func scalars(_ text: String) -> String { "\(text.unicodeScalars.map(\.value))" }
