@@ -2,7 +2,7 @@ import Foundation
 
 struct Document {
     var data: Data
-    let options: UInt
+    var options: UInt
 
     init(_ random: inout Random) {
         var writer = Writer(random: random)
@@ -20,6 +20,18 @@ struct Document {
             data[data.startIndex + random.number(0...(data.count - 1))] = UInt8(random.pick([0x80, 0xC0, 0xED, 0xFF, 0x00]))
         }
         options = random.chance(78) ? 0 : UInt(random.number(1...31))
+    }
+
+    /// The raw values of `JSONSerialization.ReadingOptions` that only Apple platforms name.
+    enum Option: UInt {
+        case json5 = 8
+        case topLevelDictionary = 16
+    }
+
+    func without(_ option: Option) -> Document {
+        var document = self
+        document.options &= ~option.rawValue
+        return document
     }
 
     var withoutMarksInside: Document {

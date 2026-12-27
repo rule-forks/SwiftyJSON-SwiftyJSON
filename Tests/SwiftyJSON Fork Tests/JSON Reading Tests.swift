@@ -114,6 +114,14 @@ import Testing
         #expect(name == expected)
     }
 
+    // By raw value, since not every platform names these: 8 is `.json5Allowed`, 16 `.topLevelDictionaryAssumed`.
+    @Test(arguments: [("//c\n[1]", 8), ("{a:1}", 8), ("['a']", 8), ("\"a\":1", 16), ("\"a\":1", 20), ("", 16)] as [(String, UInt)])
+    func `a text that needs an option only Foundation applies is refused`(_ text: String, _ options: UInt) {
+        #expect(throws: (any Error).self) {
+            try JSON(data: Data(text.utf8), options: JSONSerialization.ReadingOptions(rawValue: options))
+        }
+    }
+
     @Test func `an option reads the text by that option`() throws {
         #expect(try JSON(data: Data("1".utf8), options: .fragmentsAllowed).int == 1)
     }

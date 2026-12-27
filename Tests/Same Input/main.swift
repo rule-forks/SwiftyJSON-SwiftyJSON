@@ -4,7 +4,11 @@ import SwiftyJSON
 Same(
     make: Document.init,
     show: \.shown,
-    causes: [("a byte-order mark inside a text", { $0.withoutMarksInside })],
+    causes: [
+        ("a byte-order mark inside a text", { $0.withoutMarksInside }),
+        ("a read with .json5Allowed", { $0.without(.json5) }),
+        ("a read with .topLevelDictionaryAssumed", { $0.without(.topLevelDictionary) }),
+    ],
     operations: [
         ("read data", { Reading.value(try Reading.read($0)) }),
         ("read by parseJSON", { Reading.value(JSON(parseJSON: String(decoding: $0.data, as: UTF8.self))) }),
