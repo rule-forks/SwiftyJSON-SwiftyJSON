@@ -62,6 +62,7 @@ Text reads as the standards say where Foundation says otherwise. `rule codes for
 
 - input `a read with .json5Allowed` on macOS: the option changes nothing here, on any Apple platform. A text that needs it, such as one with a comment or a name without quotes, is refused with an error, where SwiftyJSON 5.0.2 has Foundation read it as JSON5. Other text reads as it does without the option, and fails with that read's error
 - input `a read with .topLevelDictionaryAssumed` on macOS: the option changes nothing here, on any Apple platform. A text that needs it, a dictionary without its outer braces, is refused with an error, and a text that is JSON without the option reads as that JSON, also where SwiftyJSON 5.0.2 then refuses it
+- input `another message` on macOS: where this fork and SwiftyJSON 5.0.2 both refuse a text read with `.json5Allowed` or `.topLevelDictionaryAssumed`, the errors differ in their words. This fork gives the error of the read without the option, and SwiftyJSON 5.0.2 the error Foundation has for the read with it
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
 
