@@ -1,8 +1,8 @@
 # SwiftyJSON-SwiftyJSON
 
-Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
+A fork of [SwiftyJSON/SwiftyJSON](https://github.com/SwiftyJSON/SwiftyJSON) 5.0.2: its API over rule.codes' packages. Not affiliated with SwiftyJSON.
 
-A fork of `SwiftyJSON/SwiftyJSON`. Not affiliated with `SwiftyJSON`.
+The original is the work of SwiftyJSON, under the MIT licence, and is available at the link above. Its code in this fork keeps that licence and its notice (`LICENSE-MIT`). rule.codes' own code is under the AGPL 3.0 only, so the package as a whole is under the AGPL 3.0 (`LICENSE`), or under the [commercial licence](https://rule.codes/licence), which is not on sale yet.
 
 The API of [SwiftyJSON](https://github.com/SwiftyJSON/SwiftyJSON) 5.0.2, over rule.codes.
 
@@ -66,6 +66,11 @@ Text reads as the standards say where Foundation says otherwise. `rule codes for
 
 On Linux the test builds SwiftyJSON 5.0.2 with the one line of `Tests/Same Input/original-linux.patch`, without which it does not compile there.
 
+## Notice
+
+The names, tests and code of SwiftyJSON are Ruoyu Fu's and Pinglin Tang's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the upstream keeps its header.
+
 ## License
 
-This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, tests and code of SwiftyJSON are Ruoyu Fu's and Pinglin Tang's, under the MIT licence in `LICENSE-MIT`. Each file that comes from the upstream keeps its header.
+- rule.codes' own code: the AGPL 3.0 only (`LICENSE`), or the [commercial licence](https://rule.codes/licence), which is not on sale yet.
+- The original's code: the MIT licence (`LICENSE-MIT`).
